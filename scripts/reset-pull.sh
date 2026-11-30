@@ -440,13 +440,27 @@ main() {
     printf "%-20s %-14s %-8s %-8s %-12s %s\n" "--------------------" "--------------" "--------" "--------" "------------" "------------------------------"
     for ((i = 0; i < ${#repo_paths[@]}; i++)); do
         local ab="+${repo_ahead[$i]}/-${repo_behind[$i]}"
-        printf "%-20s %-14s %-8s %-8s %-12s %s\n" \
+        local row_color=""
+        local row_reset=""
+        if [[ "${repo_needs[$i]}" -eq 1 ]]; then
+            if [[ "${repo_fetch_ok[$i]}" -eq 0 ]] \
+                || { [[ "${repo_ahead[$i]}" -gt 0 ]] && [[ "${repo_behind[$i]}" -gt 0 ]]; } \
+                || { [[ "$force_remote" == true ]] && [[ "${repo_ahead[$i]}" -gt 0 ]]; }; then
+                row_color="${RED}${BOLD}"
+            else
+                row_color="${YELLOW}"
+            fi
+            row_reset="${NC}"
+        fi
+        printf "%b%-20s %-14s %-8s %-8s %-12s %s%b\n" \
+            "$row_color" \
             "${repo_names[$i]}" \
             "${repo_branches[$i]}" \
             "${repo_tracked_cnt[$i]}" \
             "${repo_untracked_cnt[$i]}" \
             "$ab" \
-            "${repo_notes[$i]}"
+            "${repo_notes[$i]}" \
+            "$row_reset"
         if [[ "${repo_fetch_ok[$i]}" -eq 0 ]] && [[ -n "${repo_fetch_errs[$i]}" ]]; then
             log_warn "  └─ ${repo_names[$i]} fetch 详情: ${repo_fetch_errs[$i]//$'\n'/ }"
         fi
@@ -463,18 +477,48 @@ main() {
     fi
 
     local pending_cnt=0
+    local has_tracked_dirty=false
+    local has_untracked_dirty=false
+    local has_kept_untracked=false
+    local has_in_prog=false
+    local has_force_discard_commits=false
+    local has_pull_update=false
+    local has_destructive=false
+
     for ((i = 0; i < ${#repo_paths[@]}; i++)); do
-        [[ "${repo_needs[$i]}" -eq 1 ]] && pending_cnt=$((pending_cnt + 1))
+        if [[ "${repo_needs[$i]}" -eq 1 ]]; then
+            pending_cnt=$((pending_cnt + 1))
+            if [[ "${repo_fetch_ok[$i]}" -eq 1 ]]; then
+                [[ "${repo_tracked_cnt[$i]}" -gt 0 ]] && has_tracked_dirty=true
+                if [[ "${repo_untracked_cnt[$i]}" -gt 0 ]]; then
+                    if [[ "$no_clean" == true ]]; then
+                        has_kept_untracked=true
+                    else
+                        has_untracked_dirty=true
+                    fi
+                fi
+                [[ -n "${repo_in_progress[$i]}" ]] && has_in_prog=true
+                if [[ -n "${repo_remotes[$i]}" ]] && [[ "${repo_branches[$i]}" != "DETACHED" ]] && [[ -n "${repo_upstreams[$i]}" ]]; then
+                    if [[ "$force_remote" == true ]] && [[ "${repo_ahead[$i]}" -gt 0 ]]; then
+                        has_force_discard_commits=true
+                    fi
+                    [[ "${repo_behind[$i]}" -gt 0 ]] && has_pull_update=true
+                fi
+            fi
+        fi
     done
+
     if [[ "$pending_cnt" -eq 0 ]]; then
         log_success "所有仓库均已是最新且无需清理，无需任何操作。"
         exit 0
     fi
-    log_info "其中 $pending_cnt 个仓库需要处理，其余将自动跳过。"
-    local pending_names=()
-    for ((i = 0; i < ${#repo_paths[@]}; i++)); do
-        [[ "${repo_needs[$i]}" -eq 1 ]] && pending_names+=("${repo_names[$i]}")
-    done
+
+    if [[ "$has_tracked_dirty" == true ]] || [[ "$has_untracked_dirty" == true ]] \
+        || [[ "$has_in_prog" == true ]] || [[ "$has_force_discard_commits" == true ]]; then
+        has_destructive=true
+    fi
+
+    log_info "其中 $pending_cnt 个仓库需要处理（见上方高亮行），其余将自动跳过。"
 
     if [[ "$auto_yes" == false ]]; then
         if [[ ! -t 0 ]]; then
@@ -482,19 +526,36 @@ main() {
             exit 1
         fi
 
-        echo -e "${YELLOW}${BOLD}警告：即将对以下 ${pending_cnt} 个仓库执行不可逆清理操作：${NC}"
-        local pn=""
-        for pn in "${pending_names[@]}"; do
-            echo -e "    * ${pn}"
-        done
-        echo -e "  - 永久丢弃所有已跟踪文件的本地修改与暂存内容（git reset --hard HEAD）"
-        if [[ "$no_clean" == true ]]; then
-            echo -e "  - 已指定 --no-clean：保留未跟踪文件及 .gitignore 忽略文件"
+        if [[ "$has_destructive" == true ]]; then
+            echo -e "${YELLOW}${BOLD}警告：即将对上方高亮的 ${pending_cnt} 个仓库执行不可逆清理操作：${NC}"
+            if [[ "$has_in_prog" == true ]]; then
+                echo -e "  - 中止未完成的 merge / rebase / cherry-pick 操作"
+            fi
+            if [[ "$has_tracked_dirty" == true ]]; then
+                echo -e "  - 永久丢弃所有已跟踪文件的本地修改与暂存内容（git reset --hard HEAD）"
+            fi
+            if [[ "$has_untracked_dirty" == true ]]; then
+                echo -e "  - 永久删除所有未跟踪文件与目录（git clean -fd），但保留 .gitignore 忽略文件（如 node_modules、.env）"
+            fi
+            if [[ "$has_kept_untracked" == true ]]; then
+                echo -e "  - 已指定 --no-clean：保留未跟踪文件及 .gitignore 忽略文件"
+            fi
+            if [[ "$has_force_discard_commits" == true ]]; then
+                echo -e "  - ${RED}已指定 -f / --force-remote：将强制对齐远端追踪分支，本地未推送提交也会被丢弃！${NC}"
+            fi
+            if [[ "$has_pull_update" == true ]] && [[ "$force_remote" == false ]]; then
+                echo -e "  - 拉取并快进同步远端最新提交（git pull --ff-only）"
+            fi
+            if [[ "$any_fetch_failed" == true ]]; then
+                echo -e "  - ${RED}注：上方红色高亮的 fetch 失败仓库将跳过以保护本地改动${NC}"
+            fi
+        elif [[ "$has_pull_update" == true ]]; then
+            echo -e "${YELLOW}${BOLD}即将对上方高亮的 ${pending_cnt} 个仓库拉取远端更新（本地无待清理改动）。${NC}"
+            if [[ "$any_fetch_failed" == true ]]; then
+                echo -e "  - ${RED}注：上方红色高亮的 fetch 失败仓库将跳过以保护本地改动${NC}"
+            fi
         else
-            echo -e "  - 永久删除所有未跟踪文件与目录（git clean -fd），但保留 .gitignore 忽略文件（如 node_modules、.env）"
-        fi
-        if [[ "$force_remote" == true ]]; then
-            echo -e "  - ${RED}已指定 -f / --force-remote：将强制对齐远端追踪分支，本地未推送提交也会被丢弃！${NC}"
+            echo -e "${RED}${BOLD}注意：上方红色高亮的 ${pending_cnt} 个仓库 fetch 失败，继续执行将跳过并报告失败。${NC}"
         fi
         echo ""
         read -r -p "确认继续执行？[y/N]: " confirm
