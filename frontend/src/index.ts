@@ -16,6 +16,7 @@ import './components/VersionNotification/version-notification.css';
 import './components/ErrorBoundary/error-boundary.css';
 import './components/UnifiedLogin/unified-login.css';
 import './components/CopyButton/copy-button.css';
+import './components/TableToolbar/table-toolbar.css';
 
 // Types
 export * from './types';
@@ -41,9 +42,12 @@ export * from './hooks/usePaginationState';
 export * from './hooks/useCurrentUser';
 export * from './hooks/useVersionCheck';
 export * from './hooks/useCopyToClipboard';
+export * from './hooks/clientTableUtils';
+export * from './hooks/useClientTable';
 
 // Components
 export * from './components/Pagination/Pagination';
+export * from './components/TableToolbar';
 export * from './components/Toast/Toast';
 export * from './components/CopyButton';
 export * from './components/MemberSearchSelect/MemberSearchSelect';

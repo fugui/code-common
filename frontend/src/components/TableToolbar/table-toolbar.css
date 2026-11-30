@@ -1,0 +1,188 @@
+/* ==========================================================================
+   Code Platform - TableToolbar Component Styles
+   Namespace: .code-table-toolbar
+   ========================================================================== */
+
+.code-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm, 6px);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.code-table-toolbar--compact {
+  margin-bottom: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  gap: 0.5rem;
+}
+
+.code-table-toolbar__left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.code-table-toolbar__extra-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.code-table-toolbar__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.code-table-toolbar__search-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 220px;
+  max-width: 340px;
+  min-width: 170px;
+}
+
+.code-table-toolbar__search-icon {
+  position: absolute;
+  left: 0.6rem;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.code-table-toolbar .code-table-toolbar__search {
+  width: 100%;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 1.6rem 0 1.85rem;
+  font-size: 0.825rem;
+  color: var(--color-text-primary);
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-xs, 4px);
+  box-sizing: border-box;
+  transition: var(--transition-fast);
+}
+
+.code-table-toolbar .code-table-toolbar__search::placeholder {
+  color: var(--color-text-muted);
+}
+
+.code-table-toolbar .code-table-toolbar__search:focus {
+  outline: none;
+  border-color: var(--color-border-focus, var(--color-primary));
+}
+
+.code-table-toolbar__search-clear {
+  position: absolute;
+  right: 0.35rem;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: var(--radius-xs, 4px);
+  padding: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .code-table-toolbar__search-clear:hover {
+    color: var(--color-text-primary);
+    background: var(--color-bg-hover);
+  }
+}
+
+.code-table-toolbar__filter-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.code-table-toolbar__filter-label {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.code-table-toolbar .code-table-toolbar__select {
+  height: 30px;
+  min-height: 30px;
+  min-width: 110px;
+  max-width: 220px;
+  padding: 0 0.5rem;
+  font-size: 0.825rem;
+  color: var(--color-text-primary);
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-xs, 4px);
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.code-table-toolbar .code-table-toolbar__select:focus {
+  outline: none;
+  border-color: var(--color-border-focus, var(--color-primary));
+}
+
+.code-table-toolbar__reset {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 0.6rem;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-xs, 4px);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .code-table-toolbar__reset:hover {
+    color: var(--color-text-primary);
+    background: var(--color-bg-hover);
+    border-color: var(--color-border-hover);
+  }
+}
+
+.code-table-toolbar__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.code-table-toolbar__meta {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.code-table-toolbar__meta strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
