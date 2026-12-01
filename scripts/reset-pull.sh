@@ -104,10 +104,11 @@ show_help() {
 
 功能说明:
   批量扫描工作区下所有一级 Git 仓库（或指定的仓库），先预览远端同步状态与
-  本地变更，经确认后清除本地修改并拉取最新代码（保留 .gitignore 忽略文件）。
+  本地变更；无本地破坏性清理（如纯落后远端）时直接快进拉取，存在本地修改、
+  未跟踪文件清理或 -f 丢弃提交时经确认后清理并拉取（保留 .gitignore 忽略文件）。
 
 选项:
-  (无参数)             预览状态并交互确认后，执行 reset --hard HEAD、clean -fd 与 pull --ff-only
+  (无参数)             预览状态后，无本地清理则直接 pull --ff-only；有破坏性清理则经交互确认后执行 reset --hard HEAD、clean -fd 与 pull --ff-only
   -y, --yes            跳过交互确认，直接执行
   -n, --dry-run        仅 fetch 并展示状态预览表，不修改任何工作区文件或分支指针
   -f, --force-remote   强制对齐远端追踪分支（git reset --hard <upstream>），连同未推送提交一并丢弃
@@ -520,42 +521,33 @@ main() {
 
     log_info "其中 $pending_cnt 个仓库需要处理（见上方高亮行），其余将自动跳过。"
 
-    if [[ "$auto_yes" == false ]]; then
+    if [[ "$has_destructive" == true ]] && [[ "$auto_yes" == false ]]; then
         if [[ ! -t 0 ]]; then
             log_error "当前为非交互终端且未指定 -y / --yes，已中止以防误删本地改动。"
             exit 1
         fi
 
-        if [[ "$has_destructive" == true ]]; then
-            echo -e "${YELLOW}${BOLD}警告：即将对上方高亮的 ${pending_cnt} 个仓库执行不可逆清理操作：${NC}"
-            if [[ "$has_in_prog" == true ]]; then
-                echo -e "  - 中止未完成的 merge / rebase / cherry-pick 操作"
-            fi
-            if [[ "$has_tracked_dirty" == true ]]; then
-                echo -e "  - 永久丢弃所有已跟踪文件的本地修改与暂存内容（git reset --hard HEAD）"
-            fi
-            if [[ "$has_untracked_dirty" == true ]]; then
-                echo -e "  - 永久删除所有未跟踪文件与目录（git clean -fd），但保留 .gitignore 忽略文件（如 node_modules、.env）"
-            fi
-            if [[ "$has_kept_untracked" == true ]]; then
-                echo -e "  - 已指定 --no-clean：保留未跟踪文件及 .gitignore 忽略文件"
-            fi
-            if [[ "$has_force_discard_commits" == true ]]; then
-                echo -e "  - ${RED}已指定 -f / --force-remote：将强制对齐远端追踪分支，本地未推送提交也会被丢弃！${NC}"
-            fi
-            if [[ "$has_pull_update" == true ]] && [[ "$force_remote" == false ]]; then
-                echo -e "  - 拉取并快进同步远端最新提交（git pull --ff-only）"
-            fi
-            if [[ "$any_fetch_failed" == true ]]; then
-                echo -e "  - ${RED}注：上方红色高亮的 fetch 失败仓库将跳过以保护本地改动${NC}"
-            fi
-        elif [[ "$has_pull_update" == true ]]; then
-            echo -e "${YELLOW}${BOLD}即将对上方高亮的 ${pending_cnt} 个仓库拉取远端更新（本地无待清理改动）。${NC}"
-            if [[ "$any_fetch_failed" == true ]]; then
-                echo -e "  - ${RED}注：上方红色高亮的 fetch 失败仓库将跳过以保护本地改动${NC}"
-            fi
-        else
-            echo -e "${RED}${BOLD}注意：上方红色高亮的 ${pending_cnt} 个仓库 fetch 失败，继续执行将跳过并报告失败。${NC}"
+        echo -e "${YELLOW}${BOLD}警告：即将对上方高亮的 ${pending_cnt} 个仓库执行不可逆清理操作：${NC}"
+        if [[ "$has_in_prog" == true ]]; then
+            echo -e "  - 中止未完成的 merge / rebase / cherry-pick 操作"
+        fi
+        if [[ "$has_tracked_dirty" == true ]]; then
+            echo -e "  - 永久丢弃所有已跟踪文件的本地修改与暂存内容（git reset --hard HEAD）"
+        fi
+        if [[ "$has_untracked_dirty" == true ]]; then
+            echo -e "  - 永久删除所有未跟踪文件与目录（git clean -fd），但保留 .gitignore 忽略文件（如 node_modules、.env）"
+        fi
+        if [[ "$has_kept_untracked" == true ]]; then
+            echo -e "  - 已指定 --no-clean：保留未跟踪文件及 .gitignore 忽略文件"
+        fi
+        if [[ "$has_force_discard_commits" == true ]]; then
+            echo -e "  - ${RED}已指定 -f / --force-remote：将强制对齐远端追踪分支，本地未推送提交也会被丢弃！${NC}"
+        fi
+        if [[ "$has_pull_update" == true ]] && [[ "$force_remote" == false ]]; then
+            echo -e "  - 拉取并快进同步远端最新提交（git pull --ff-only）"
+        fi
+        if [[ "$any_fetch_failed" == true ]]; then
+            echo -e "  - ${RED}注：上方红色高亮的 fetch 失败仓库将跳过以保护本地改动${NC}"
         fi
         echo ""
         read -r -p "确认继续执行？[y/N]: " confirm
@@ -569,7 +561,16 @@ main() {
         esac
     fi
 
-    log_info "阶段二：开始逐仓清理本地修改并拉取最新代码..."
+    if [[ "$has_destructive" == true ]]; then
+        log_info "阶段二：开始逐仓清理本地修改并拉取最新代码..."
+    elif [[ "$has_pull_update" == true ]]; then
+        log_info "阶段二：无本地待清理改动，直接拉取远端最新代码..."
+        if [[ "$any_fetch_failed" == true ]]; then
+            log_warn "注意：上方红色高亮的 fetch 失败仓库将跳过。"
+        fi
+    else
+        log_warn "阶段二：上方红色高亮的仓库 fetch 失败，将跳过并输出汇总报告..."
+    fi
 
     local succeeded_repos=()
     local skipped_repos=()
@@ -584,6 +585,8 @@ main() {
         local remote="${repo_remotes[$i]}"
         local fetch_ok="${repo_fetch_ok[$i]}"
         local in_prog="${repo_in_progress[$i]}"
+        local tracked_cnt="${repo_tracked_cnt[$i]}"
+        local untracked_cnt="${repo_untracked_cnt[$i]}"
 
         if [[ "${repo_needs[$i]}" -eq 0 ]]; then
             uptodate_repos+=("$name")
@@ -610,13 +613,15 @@ main() {
             git -C "$repo" cherry-pick --abort 2>/dev/null || true
         fi
 
-        if ! git -C "$repo" reset --hard HEAD; then
-            log_error "$name: git reset --hard HEAD 失败。"
-            failed_repos+=("$name (reset 失败)")
-            continue
+        if [[ "$tracked_cnt" -gt 0 ]] || [[ -n "$in_prog" ]]; then
+            if ! git -C "$repo" reset --hard HEAD; then
+                log_error "$name: git reset --hard HEAD 失败。"
+                failed_repos+=("$name (reset 失败)")
+                continue
+            fi
         fi
 
-        if [[ "$no_clean" == false ]]; then
+        if [[ "$no_clean" == false ]] && [[ "$untracked_cnt" -gt 0 ]]; then
             if ! git -C "$repo" clean -fd; then
                 log_error "$name: git clean -fd 失败。"
                 failed_repos+=("$name (clean 失败)")
