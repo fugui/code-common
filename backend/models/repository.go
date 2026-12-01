@@ -18,6 +18,7 @@ type Repository struct {
 	OwnerID        uint           `gorm:"index" json:"owner_id"`
 	Owner          User           `gorm:"foreignKey:OwnerID" json:"owner"`
 	Branch         string         `gorm:"default:master" json:"branch"`
+	SubsystemID    *uint          `gorm:"index" json:"subsystem_id"`
 	ServiceGroup   string         `gorm:"size:30" json:"service_group"`
 	RelatedMembers datatypes.JSON `json:"related_members"`
 	IsActive       bool           `gorm:"default:true" json:"is_active"`
