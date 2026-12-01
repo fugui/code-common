@@ -26,6 +26,9 @@ type User struct {
 	LastIP       string         `gorm:"default:''" json:"last_ip"`
 	DepartmentID *uint          `json:"department_id"`
 	Department   *Department    `gorm:"foreignKey:DepartmentID" json:"department,omitempty"`
+	IDPath       string         `gorm:"size:255;default:''" json:"id_path"`
+	DeptPath     string         `gorm:"size:512;default:''" json:"dept_path"`
+	DeptSyncedAt *time.Time     `json:"dept_synced_at,omitempty"`
 	CreatedAt    time.Time      `json:"created_at"`
 }
 
@@ -62,13 +65,22 @@ func (u *User) IsSuperAdmin() bool {
 	return false
 }
 
-// Department represents the organizational department model
+// Department represents the organizational department model (tree-structured).
 type Department struct {
-	ID        uint      `gorm:"primaryKey" json:"id"`
-	Name      string    `gorm:"uniqueIndex;not null" json:"name"`
-	LeaderID  *uint     `json:"leader_id"`
-	Leader    *User     `gorm:"foreignKey:LeaderID" json:"leader,omitempty"`
-	UserCount int64     `gorm:"-" json:"user_count"`
-	RepoCount int64     `gorm:"-" json:"repo_count"`
-	CreatedAt time.Time `json:"created_at"`
+	ID           uint        `gorm:"primaryKey" json:"id"`
+	Name         string      `gorm:"not null" json:"name"`
+	DeptCode     string      `gorm:"size:32;default:''" json:"dept_code"`
+	ParentID     *uint       `gorm:"index" json:"parent_id"`
+	Parent       *Department `gorm:"foreignKey:ParentID" json:"parent,omitempty"`
+	Level        int         `gorm:"default:0" json:"level"`
+	IDPath       string      `gorm:"size:255;default:''" json:"id_path"`
+	DeptPath     string      `gorm:"size:512;default:''" json:"dept_path"`
+	ExtSource    string      `gorm:"size:16;default:''" json:"ext_source"`
+	ManagerEmpNo string      `gorm:"size:32;default:''" json:"manager_emp_no"`
+	SyncedAt     *time.Time  `json:"synced_at,omitempty"`
+	LeaderID     *uint       `json:"leader_id"`
+	Leader       *User       `gorm:"foreignKey:LeaderID" json:"leader,omitempty"`
+	UserCount    int64       `gorm:"-" json:"user_count"`
+	RepoCount    int64       `gorm:"-" json:"repo_count"`
+	CreatedAt    time.Time   `json:"created_at"`
 }

@@ -17,6 +17,7 @@ import './components/ErrorBoundary/error-boundary.css';
 import './components/UnifiedLogin/unified-login.css';
 import './components/CopyButton/copy-button.css';
 import './components/TableToolbar/table-toolbar.css';
+import './components/DepartmentTreeSelect/department-tree-select.css';
 
 // Types
 export * from './types';
@@ -31,6 +32,7 @@ export * from './utils/fetchInterceptor';
 export * from './utils/setupChunkErrorReloader';
 export * from './utils/overlay';
 export * from './utils/clipboard';
+export * from './utils/departmentUtils';
 
 // Hooks
 export * from './hooks/useOutsideClick';
@@ -64,3 +66,4 @@ export * from './components/AuditDiffDrawer/AuditDiffDrawer';
 export * from './components/AuditStatsCard/AuditStatsCard';
 export * from './components/AuditLogTable/AuditLogTable';
 export * from './components/VersionNotification/VersionNotification';
+export * from './components/DepartmentTreeSelect';

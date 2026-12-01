@@ -12,10 +12,26 @@ type MeResponse struct {
 	Roles        []string    `json:"roles"`
 	DepartmentID *uint       `json:"department_id"`
 	Department   *Department `json:"department,omitempty"`
+	IDPath       string      `json:"id_path,omitempty"`
+	DeptPath     string      `json:"dept_path,omitempty"`
 }
 
 // ToMeResponse converts a User model to MeResponse
 func (u *User) ToMeResponse() MeResponse {
+	idPath := u.IDPath
+	deptPath := u.DeptPath
+	if u.Department != nil {
+		if idPath == "" {
+			idPath = u.Department.IDPath
+		}
+		if deptPath == "" {
+			if u.Department.DeptPath != "" {
+				deptPath = u.Department.DeptPath
+			} else {
+				deptPath = u.Department.Name
+			}
+		}
+	}
 	return MeResponse{
 		ID:           u.ID,
 		EmployeeID:   u.EmployeeID,
@@ -27,5 +43,7 @@ func (u *User) ToMeResponse() MeResponse {
 		Roles:        u.GetRoles(),
 		DepartmentID: u.DepartmentID,
 		Department:   u.Department,
+		IDPath:       idPath,
+		DeptPath:     deptPath,
 	}
 }

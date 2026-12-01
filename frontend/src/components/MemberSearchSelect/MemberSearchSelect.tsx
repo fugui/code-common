@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { User } from '../../types/user';
 import { useOutsideClick } from '../../hooks/useOutsideClick';
+import { getDepartmentDisplayPath, getShortDepartmentPath } from '../../utils/departmentUtils';
 import './member-search-select.css';
 
 export interface MemberSearchSelectProps {
@@ -197,7 +198,8 @@ export const MemberSearchSelect: React.FC<MemberSearchSelectProps> = ({
             </div>
           ) : (
             results.filter(m => !currentUser || m.id !== currentUser.id).map(m => {
-              const deptName = typeof m.department === 'string' ? m.department : (m.department && typeof m.department === 'object' ? m.department.name : '');
+              const fullDept = getDepartmentDisplayPath(m.department, m.dept_path);
+              const shortDept = getShortDepartmentPath(fullDept);
               const isSelected = m.id === Number(value);
               return (
                 <div
@@ -209,8 +211,13 @@ export const MemberSearchSelect: React.FC<MemberSearchSelectProps> = ({
                     <span style={{ fontWeight: 500 }}>{m.name}</span>
                     <span style={{ color: 'var(--color-text-muted)', marginLeft: '0.4rem', fontSize: '0.8rem' }}>({m.employee_id || m.id})</span>
                   </span>
-                  {deptName && (
-                    <span style={{ color: 'var(--color-text-muted)', fontSize: '0.75rem' }}>{deptName}</span>
+                  {shortDept && (
+                    <span
+                      title={fullDept}
+                      style={{ color: 'var(--color-text-muted)', fontSize: '0.75rem', maxWidth: '48%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                    >
+                      {shortDept}
+                    </span>
                   )}
                 </div>
               );

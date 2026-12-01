@@ -1,0 +1,209 @@
+/* ==========================================================================
+   Code Platform - DepartmentTreeSelect Styles
+   Namespace: .code-dept-select
+   ========================================================================== */
+
+.code-dept-select-wrapper {
+  position: relative;
+  width: 100%;
+  min-width: 180px;
+}
+
+.code-dept-select-trigger {
+  width: 100%;
+  min-height: 38px;
+  padding: 0.45rem 2rem 0.45rem 0.75rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: var(--transition-fast);
+  text-align: left;
+}
+
+.code-dept-select-trigger:hover:not(.code-dept-select-trigger--disabled) {
+  border-color: var(--color-border-hover);
+}
+
+.code-dept-select-trigger--open {
+  border-color: var(--color-primary);
+}
+
+.code-dept-select-trigger--disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.code-dept-select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.code-dept-select-placeholder {
+  color: var(--color-text-muted);
+  flex: 1;
+}
+
+.code-dept-select-clear {
+  position: absolute;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+}
+
+.code-dept-select-clear:hover {
+  color: var(--color-text-primary);
+}
+
+.code-dept-select-arrow {
+  position: absolute;
+  right: 0.55rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+}
+
+.code-dept-select-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--color-primary);
+  color: var(--color-text-white);
+  border-radius: var(--radius-xs, 4px);
+  padding: 2px 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  max-width: 100%;
+}
+
+.code-dept-select-tag-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-dept-select-tag-remove {
+  cursor: pointer;
+  opacity: 0.85;
+  font-weight: 700;
+}
+
+.code-dept-select-tag-remove:hover {
+  opacity: 1;
+}
+
+.code-dept-select-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  min-width: 260px;
+  margin-top: 4px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-index-dropdown, 500);
+  overflow: hidden;
+}
+
+.code-dept-select-search-box {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+}
+
+.code-dept-select-search-input {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+  font-size: 0.8125rem;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.code-dept-select-search-input:focus {
+  border-color: var(--color-primary);
+}
+
+.code-dept-select-list {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.code-dept-select-option {
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+  transition: var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .code-dept-select-option:hover {
+    background: var(--color-bg-hover);
+  }
+}
+
+.code-dept-select-option--selected {
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.code-dept-select-option-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-dept-select-option-branch {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.code-dept-select-option-path {
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  max-width: 44%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.code-dept-select-empty {
+  padding: 1rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}

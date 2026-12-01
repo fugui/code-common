@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import type { User } from '../../types/user';
 import { ROLE_REGISTRY } from '../../utils/roleMeta';
+import { getDepartmentDisplayPath, getShortDepartmentPath } from '../../utils/departmentUtils';
 import { Modal } from '../Modal';
 import './user-menu.css';
 
@@ -58,14 +59,8 @@ export const UserMenu: React.FC<UserMenuProps> = ({
 
   const isSuperAdmin = roles.includes('super_admin') || !!user.is_admin;
 
-  let deptName = '';
-  if (user.department) {
-    if (typeof user.department === 'string') {
-      deptName = user.department;
-    } else if (typeof user.department === 'object' && user.department.name) {
-      deptName = user.department.name;
-    }
-  }
+  const fullDeptPath = getDepartmentDisplayPath(user.department, user.dept_path);
+  const deptName = getShortDepartmentPath(fullDeptPath);
 
   const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -159,7 +154,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({
                 );
               }
               return (
-                <span className="code-user-menu-dept">
+                <span className="code-user-menu-dept" title={fullDeptPath || undefined}>
                   {deptName || '普通成员'}
                 </span>
               );

@@ -58,6 +58,7 @@ func Connect(dbCfg commonModels.DatabaseConfig, opts Options) (*gorm.DB, error) 
 	}), &gorm.Config{
 		Logger:                                   newLogger,
 		DisableForeignKeyConstraintWhenMigrating: true,
+		IgnoreRelationshipsWhenMigrating:         true,
 	})
 	if err != nil {
 		return nil, err
