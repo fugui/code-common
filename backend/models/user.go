@@ -75,8 +75,9 @@ type Department struct {
 	Level        int         `gorm:"default:0" json:"level"`
 	IDPath       string      `gorm:"size:255;default:''" json:"id_path"`
 	DeptPath     string      `gorm:"size:512;default:''" json:"dept_path"`
-	ExtSource    string      `gorm:"size:16;default:''" json:"ext_source"`
-	ManagerEmpNo string      `gorm:"size:32;default:''" json:"manager_emp_no"`
+	ExtSource        string      `gorm:"size:16;default:''" json:"ext_source"`
+	CollapseChildren bool        `gorm:"default:false" json:"collapse_children"`
+	ManagerEmpNo     string      `gorm:"size:32;default:''" json:"manager_emp_no"`
 	SyncedAt     *time.Time  `json:"synced_at,omitempty"`
 	LeaderID     *uint       `json:"leader_id"`
 	Leader       *User       `gorm:"foreignKey:LeaderID" json:"leader,omitempty"`

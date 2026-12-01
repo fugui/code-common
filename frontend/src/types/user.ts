@@ -7,6 +7,7 @@ export interface Department {
   id_path?: string;
   dept_path?: string;
   ext_source?: string;
+  collapse_children?: boolean;
   manager_emp_no?: string;
   synced_at?: string | null;
   leader_id?: number | null;

@@ -16,6 +16,7 @@ export interface DepartmentTreeSelectBaseProps {
   includeUnassigned?: boolean;
   unassignedLabel?: string;
   unassignedValue?: number;
+  hideSingleRoot?: boolean;
   disabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
@@ -50,6 +51,7 @@ export const DepartmentTreeSelect: React.FC<DepartmentTreeSelectProps> = (props)
     includeUnassigned = false,
     unassignedLabel = '未分配部门',
     unassignedValue = 0,
+    hideSingleRoot = true,
     disabled = false,
     className = '',
     style,
@@ -82,7 +84,10 @@ export const DepartmentTreeSelect: React.FC<DepartmentTreeSelectProps> = (props)
   }, [departments, fetchEndpoint, fetchFn]);
 
   const sourceDepts = departments ?? loadedDepts;
-  const flatItems = useMemo(() => flattenDepartmentTree(sourceDepts), [sourceDepts]);
+  const flatItems = useMemo(
+    () => flattenDepartmentTree(sourceDepts, { hideSingleRoot }),
+    [sourceDepts, hideSingleRoot]
+  );
   const deptMap = useMemo(() => {
     const map = new Map<number, (typeof flatItems)[number]>();
     for (const item of flatItems) {
@@ -156,6 +161,15 @@ export const DepartmentTreeSelect: React.FC<DepartmentTreeSelectProps> = (props)
     }
     const item = deptMap.get(selectedSingleNum);
     if (!item) {
+      const rawDept = sourceDepts.find((d) => d.id === selectedSingleNum);
+      if (rawDept) {
+        const rawLabel = (rawDept.dept_path || rawDept.name || '').trim() || `部门 #${selectedSingleNum}`;
+        return (
+          <span className="code-dept-select-value" title={rawLabel}>
+            {rawLabel}
+          </span>
+        );
+      }
       return <span className="code-dept-select-value">部门 #{selectedSingleNum}</span>;
     }
     return (
