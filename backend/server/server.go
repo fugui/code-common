@@ -11,6 +11,8 @@ import (
 	"syscall"
 	"time"
 
+	commonVersion "code-common/backend/version"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -68,6 +70,7 @@ func Run(opts Options) error {
 	if opts.RegisterRoutes != nil {
 		opts.RegisterRoutes(r)
 	}
+	registerBuiltinMetaRoutes(r, opts)
 
 	// 挂载前端静态文件与 SPA 404 Fallback
 	if opts.FrontendFS != nil {
@@ -182,7 +185,7 @@ func Run(opts Options) error {
 	defer stop()
 
 	go func() {
-		log.Printf("[%s] Server listening on http://127.0.0.1%s", opts.ServiceName, port)
+		log.Printf("[%s] Server listening on http://127.0.0.1%s (version: %s)", opts.ServiceName, port, commonVersion.Full())
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("[%s] Listen error: %v", opts.ServiceName, err)
 		}
@@ -206,4 +209,46 @@ func Run(opts Options) error {
 
 	log.Printf("[%s] Server exited successfully", opts.ServiceName)
 	return nil
+}
+
+func hasRoute(r *gin.Engine, method, path string) bool {
+	for _, rt := range r.Routes() {
+		if rt.Method == method && rt.Path == path {
+			return true
+		}
+	}
+	return false
+}
+
+// registerBuiltinMetaRoutes 为未自定义 /api/version 或 /api/health 的微服务自动兜底注册免密元数据探针
+func registerBuiltinMetaRoutes(r *gin.Engine, opts Options) {
+	if !hasRoute(r, http.MethodGet, "/api/version") {
+		r.GET("/api/version", func(c *gin.Context) {
+			info := commonVersion.Get()
+			c.JSON(http.StatusOK, gin.H{
+				"service":      opts.ServiceName,
+				"module_key":   opts.Prefix,
+				"version":      info.Version,
+				"commit_id":    info.CommitID,
+				"build_time":   info.BuildTime,
+				"full_version": info.Full,
+			})
+		})
+	}
+
+	if !hasRoute(r, http.MethodGet, "/api/health") {
+		r.GET("/api/health", func(c *gin.Context) {
+			info := commonVersion.Get()
+			c.JSON(http.StatusOK, gin.H{
+				"status":       "ok",
+				"service":      opts.ServiceName,
+				"module_key":   opts.Prefix,
+				"version":      info.Version,
+				"commit_id":    info.CommitID,
+				"build_time":   info.BuildTime,
+				"full_version": info.Full,
+				"timestamp":    time.Now().Format(time.RFC3339),
+			})
+		})
+	}
 }

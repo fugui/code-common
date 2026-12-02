@@ -27,7 +27,8 @@
 
 - 遵循标准 Go 命名（导出 `PascalCase`、私有 `camelCase`）；**严禁 `_ = err` 忽略错误**。
 - GORM v2 模型统一放 `models/`；写操作（增/删/改）接入 `code-common/backend/audit` 记录字段级 Diff 审计。
-- 路由集中注册并区分免密（`/api/health`、`/api/auth/*`）与受保护路由（`commonAuth.AuthMiddleware`，管理路由加 `commonAuth.RequireAdmin("<module_key>_admin")`）。
+- 路由集中注册并区分免密（`/api/health`、`/api/version`、`/api/auth/*`）与受保护路由（`commonAuth.AuthMiddleware`，管理路由加 `commonAuth.RequireAdmin("<module_key>_admin")`）。
+- **统一版本指纹**：各服务须在 `Makefile` 中 `include ../code-common/build-utils/version.mk` 并通过 `-ldflags "$(VERSION_LDFLAGS)"` 注入 `code-common/backend/version`；入口须支持 `-version`（调用 `version.PrintCLI` 后退出）并调用 `version.LogStartup`；`commonServer.Run` 自动兜底注册免密 `GET /api/version` 与 `GET /api/health`。
 
 ## 5. 前端规范（React 18 / Vite 5 / TypeScript）
 
