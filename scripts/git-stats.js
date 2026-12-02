@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 脚本名称: git-stats.js
- * 功能描述: 统计工作区下各 Git 仓库按日聚合的提交代码行数（添加/删除/变更/净增）
+ * 功能描述: 统计工作区下各 Git 仓库按日聚合的提交次数（Commit 数量）与代码行数（添加/删除/变更/净增）
  */
 
 const { execFileSync } = require('child_process');
@@ -9,13 +9,14 @@ const fs = require('fs');
 const path = require('path');
 
 const MAX_GIT_BUFFER = 16 * 1024 * 1024;
+const COMMIT_MARKER = '__COMMIT__';
 
 function showHelp() {
     const scriptName = path.basename(process.argv[1] || 'git-stats.js');
     console.log(`使用方式: ${scriptName} [选项]
 
 功能说明:
-  扫描工作区下的一级 Git 仓库（或指定目录），按日汇总代码提交行数统计。
+  扫描工作区下的一级 Git 仓库（或指定目录），按日汇总 Commit 数量与代码提交行数统计。
 
 选项:
   --days <N>       统计最近 N 天的提交（默认近 1 个月）
@@ -124,6 +125,105 @@ function findGitRepos(targetDir) {
     return repos.sort();
 }
 
+/**
+ * 解析单仓库 `git log --numstat --format=__COMMIT__%x09%ad --date=short` 输出并累加至 dailyStats
+ * @param {string} logOutput
+ * @param {Record<string, { commits: number, added: number, deleted: number }>} [dailyStats]
+ * @returns {Record<string, { commits: number, added: number, deleted: number }>}
+ */
+function parseGitNumstatLog(logOutput, dailyStats = {}) {
+    const lines = String(logOutput || '').split(/\r?\n/);
+    let currentDate = '';
+    const commitPrefix = `${COMMIT_MARKER}\t`;
+
+    for (let i = 0; i < lines.length; i += 1) {
+        const line = lines[i].trim();
+        if (!line) continue;
+
+        if (line.startsWith(commitPrefix)) {
+            const dateStr = line.slice(commitPrefix.length).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                currentDate = dateStr;
+                if (!dailyStats[currentDate]) {
+                    dailyStats[currentDate] = { commits: 0, added: 0, deleted: 0 };
+                }
+                dailyStats[currentDate].commits += 1;
+            }
+        } else if (currentDate) {
+            const parts = line.split('\t');
+            if (parts.length >= 2) {
+                const added = parseInt(parts[0], 10);
+                const deleted = parseInt(parts[1], 10);
+
+                if (!Number.isNaN(added)) dailyStats[currentDate].added += added;
+                if (!Number.isNaN(deleted)) dailyStats[currentDate].deleted += deleted;
+            }
+        }
+    }
+
+    return dailyStats;
+}
+
+/**
+ * 基于按日统计结果构建表格展示数据（含分隔行与总计行）
+ * @param {Record<string, { commits: number, added: number, deleted: number }>} dailyStats
+ * @param {number | null} days
+ * @returns {Array<Record<string, string | number>>}
+ */
+function buildTableData(dailyStats, days) {
+    const dates = Object.keys(dailyStats).sort();
+    if (dates.length === 0) {
+        return [];
+    }
+
+    let totalCommits = 0;
+    let totalAdded = 0;
+    let totalDeleted = 0;
+    let totalChanged = 0;
+    let totalNet = 0;
+
+    const tableData = dates.map((date) => {
+        const { commits, added, deleted } = dailyStats[date];
+        const changed = added + deleted;
+        const net = added - deleted;
+
+        totalCommits += commits;
+        totalAdded += added;
+        totalDeleted += deleted;
+        totalChanged += changed;
+        totalNet += net;
+
+        return {
+            日期: date,
+            'Commit 数量': commits,
+            添加行数: added,
+            删除行数: deleted,
+            变更总数: changed,
+            净增行数: net,
+        };
+    });
+
+    tableData.push({
+        日期: '======',
+        'Commit 数量': '======',
+        添加行数: '======',
+        删除行数: '======',
+        变更总数: '======',
+        净增行数: '======',
+    });
+
+    tableData.push({
+        日期: days !== null ? `${days}天总计` : '30天总计',
+        'Commit 数量': totalCommits,
+        添加行数: totalAdded,
+        删除行数: totalDeleted,
+        变更总数: totalChanged,
+        净增行数: totalNet,
+    });
+
+    return tableData;
+}
+
 function main() {
     const opts = parseArgs(process.argv.slice(2));
     const targetDir = opts.dir || resolveDefaultDir();
@@ -159,90 +259,38 @@ function main() {
             if (author) {
                 gitArgs.push(`--author=${author}`);
             }
-            gitArgs.push(`--since=${sinceDate}`, '--numstat', '--format=%ad', '--date=short', '--no-merges');
+            gitArgs.push(`--since=${sinceDate}`, '--numstat', `--format=${COMMIT_MARKER}%x09%ad`, '--date=short', '--no-merges');
 
             const logOutput = execFileSync('git', gitArgs, {
                 encoding: 'utf-8',
                 maxBuffer: MAX_GIT_BUFFER,
             });
-            const lines = logOutput.split('\n');
-            let currentDate = '';
-
-            for (let i = 0; i < lines.length; i += 1) {
-                const line = lines[i].trim();
-                if (!line) continue;
-
-                if (/^\d{4}-\d{2}-\d{2}$/.test(line)) {
-                    currentDate = line;
-                    if (!dailyStats[currentDate]) {
-                        dailyStats[currentDate] = { 添加行数: 0, 删除行数: 0 };
-                    }
-                } else {
-                    const parts = line.split('\t');
-                    if (parts.length >= 2 && currentDate) {
-                        const added = parseInt(parts[0], 10);
-                        const deleted = parseInt(parts[1], 10);
-
-                        if (!Number.isNaN(added)) dailyStats[currentDate].添加行数 += added;
-                        if (!Number.isNaN(deleted)) dailyStats[currentDate].删除行数 += deleted;
-                    }
-                }
-            }
+            parseGitNumstatLog(logOutput, dailyStats);
         } catch (e) {
             console.error(`在处理仓库 ${repo} 时出错: ${e.message}`);
         }
     });
 
-    const dates = Object.keys(dailyStats).sort();
-    if (dates.length === 0) {
+    const tableData = buildTableData(dailyStats, opts.days);
+    if (tableData.length === 0) {
         console.log('指定时间范围内没有代码提交记录。');
         process.exit(0);
     }
-
-    let totalAdded = 0;
-    let totalDeleted = 0;
-    let totalChanged = 0;
-    let totalNet = 0;
-
-    const tableData = dates.map((date) => {
-        const added = dailyStats[date].添加行数;
-        const deleted = dailyStats[date].删除行数;
-        const changed = added + deleted;
-        const net = added - deleted;
-
-        totalAdded += added;
-        totalDeleted += deleted;
-        totalChanged += changed;
-        totalNet += net;
-
-        return {
-            日期: date,
-            添加行数: added,
-            删除行数: deleted,
-            变更总数: changed,
-            净增行数: net,
-        };
-    });
-
-    tableData.push({
-        日期: '======',
-        添加行数: '======',
-        删除行数: '======',
-        变更总数: '======',
-        净增行数: '======',
-    });
-
-    tableData.push({
-        日期: opts.days !== null ? `${opts.days}天总计` : '30天总计',
-        添加行数: totalAdded,
-        删除行数: totalDeleted,
-        变更总数: totalChanged,
-        净增行数: totalNet,
-    });
 
     const titlePeriod = opts.days !== null ? `最近 ${opts.days} 天` : '过去一个月';
     console.log(`====== ${titlePeriod}代码提交统计 ======`);
     console.table(tableData);
 }
 
-main();
+if (require.main === module) {
+    main();
+}
+
+module.exports = {
+    COMMIT_MARKER,
+    parseArgs,
+    resolveSinceDate,
+    findGitRepos,
+    parseGitNumstatLog,
+    buildTableData,
+};

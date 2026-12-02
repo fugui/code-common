@@ -11,6 +11,8 @@ test:
 	cd backend && go test ./...
 	@echo "Running frontend unit tests for code-common..."
 	cd frontend && npm test
+	@echo "Running script unit tests for code-common..."
+	node --test scripts/git-stats.test.js
 
 clean:
 	@echo "Cleaning code-common..."
