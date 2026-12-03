@@ -18,6 +18,9 @@ import './components/UnifiedLogin/unified-login.css';
 import './components/CopyButton/copy-button.css';
 import './components/TableToolbar/table-toolbar.css';
 import './components/DepartmentTreeSelect/department-tree-select.css';
+import './components/Switch/switch.css';
+import './components/RadioCardGroup/radio-card-group.css';
+import './components/UserBadge/user-badge.css';
 
 // Types
 export * from './types';
@@ -67,3 +70,6 @@ export * from './components/AuditStatsCard/AuditStatsCard';
 export * from './components/AuditLogTable/AuditLogTable';
 export * from './components/VersionNotification/VersionNotification';
 export * from './components/DepartmentTreeSelect';
+export * from './components/Switch';
+export * from './components/RadioCardGroup';
+export * from './components/UserBadge';

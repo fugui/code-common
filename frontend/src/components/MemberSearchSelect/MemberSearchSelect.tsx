@@ -7,6 +7,10 @@ import './member-search-select.css';
 export interface MemberSearchSelectProps {
   value: number | string | '';
   onChange: (userId: number | '', selectedUser?: User) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  showQuickMe?: boolean;
+  size?: 'md' | 'lg';
   style?: React.CSSProperties;
   className?: string;
   fetchFn?: (url: string, options?: RequestInit) => Promise<Response>;
@@ -21,6 +25,10 @@ const userDisplayCache = new Map<string, string>();
 export const MemberSearchSelect: React.FC<MemberSearchSelectProps> = ({
   value,
   onChange,
+  placeholder = '输入姓名或工号搜索...',
+  disabled = false,
+  showQuickMe = true,
+  size = 'md',
   style,
   className = '',
   fetchFn = defaultFetchFn,
@@ -41,7 +49,7 @@ export const MemberSearchSelect: React.FC<MemberSearchSelectProps> = ({
 
   // Fetch current user info for quick selection
   useEffect(() => {
-    if (!meEndpoint) return;
+    if (!meEndpoint || !showQuickMe) return;
     if (cachedMeUser) {
       setCurrentUser(cachedMeUser);
       return;
@@ -60,7 +68,7 @@ export const MemberSearchSelect: React.FC<MemberSearchSelectProps> = ({
         }
       })
       .catch(() => {});
-  }, [fetchFn, meEndpoint]);
+  }, [fetchFn, meEndpoint, showQuickMe]);
 
   const lastValueRef = useRef(value);
   // When value changes externally, resolve the display name
@@ -115,6 +123,7 @@ export const MemberSearchSelect: React.FC<MemberSearchSelectProps> = ({
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (disabled) return;
     const val = e.target.value;
     setQuery(val);
     setShowDropdown(true);
@@ -124,6 +133,7 @@ export const MemberSearchSelect: React.FC<MemberSearchSelectProps> = ({
   };
 
   const handleFocus = () => {
+    if (disabled) return;
     setShowDropdown(true);
     doSearch(query);
   };
@@ -136,27 +146,44 @@ export const MemberSearchSelect: React.FC<MemberSearchSelectProps> = ({
   };
 
   const handleClear = () => {
+    if (disabled) return;
     onChange('');
     setDisplayText('');
     setQuery('');
     setResults([]);
   };
 
+  const sizeClass = size === 'lg' ? 'code-member-select-wrapper--lg' : '';
+  const visibleMe =
+    showQuickMe &&
+    currentUser &&
+    (!query ||
+      currentUser.name.includes(query) ||
+      (currentUser.employee_id && currentUser.employee_id.includes(query)));
+  const visibleResults = results.filter(
+    m => !(showQuickMe && currentUser && m.id === currentUser.id)
+  );
+
   return (
-    <div ref={containerRef} className={`code-member-select-wrapper ${className}`.trim()} style={style}>
+    <div
+      ref={containerRef}
+      className={`code-member-select-wrapper ${sizeClass} ${className}`.trim()}
+      style={style}
+    >
       <div className="code-member-select-input-box">
         <input
           type="text"
           value={showDropdown ? (query || displayText) : (displayText || query)}
           onChange={handleInputChange}
           onFocus={handleFocus}
-          placeholder={displayText || '输入姓名或工号搜索...'}
+          disabled={disabled}
+          placeholder={displayText || placeholder}
           className="code-member-select-input"
           onKeyDown={e => {
             if (e.key === 'Escape') setShowDropdown(false);
           }}
         />
-        {displayText ? (
+        {displayText && !disabled ? (
           <button
             type="button"
             onClick={handleClear}
@@ -174,16 +201,16 @@ export const MemberSearchSelect: React.FC<MemberSearchSelectProps> = ({
         )}
       </div>
 
-      {showDropdown && (
+      {showDropdown && !disabled && (
         <div className="code-member-select-dropdown">
-          {currentUser && (!query || currentUser.name.includes(query) || (currentUser.employee_id && currentUser.employee_id.includes(query))) && (
+          {visibleMe && currentUser && (
             <div
               onClick={() => handleSelect(currentUser)}
               className="code-member-select-me-item"
             >
               <span>
-                <span style={{ fontWeight: 600, color: 'var(--color-primary)' }}>⭐ 我 (当前账号: {currentUser.name})</span>
-                <span style={{ color: 'var(--color-text-muted)', marginLeft: '0.4rem', fontSize: '0.8rem' }}>({currentUser.employee_id || currentUser.id})</span>
+                <span className="code-member-select-me-label">⭐ 我 (当前账号: {currentUser.name})</span>
+                <span className="code-member-select-id">({currentUser.employee_id || currentUser.id})</span>
               </span>
               <span className="code-member-select-me-tag">
                 快捷指派
@@ -192,12 +219,12 @@ export const MemberSearchSelect: React.FC<MemberSearchSelectProps> = ({
           )}
           {loading ? (
             <div className="code-member-select-status-tip">搜索中...</div>
-          ) : results.length === 0 && !currentUser ? (
+          ) : visibleResults.length === 0 && !visibleMe ? (
             <div className="code-member-select-status-tip">
               {query ? '未找到匹配的人员' : '输入关键字开始搜索'}
             </div>
           ) : (
-            results.filter(m => !currentUser || m.id !== currentUser.id).map(m => {
+            visibleResults.map(m => {
               const fullDept = getDepartmentDisplayPath(m.department, m.dept_path);
               const shortDept = getShortDepartmentPath(fullDept);
               const isSelected = m.id === Number(value);
@@ -208,13 +235,13 @@ export const MemberSearchSelect: React.FC<MemberSearchSelectProps> = ({
                   className={`code-member-select-item ${isSelected ? 'code-member-select-item--selected' : ''}`}
                 >
                   <span>
-                    <span style={{ fontWeight: 500 }}>{m.name}</span>
-                    <span style={{ color: 'var(--color-text-muted)', marginLeft: '0.4rem', fontSize: '0.8rem' }}>({m.employee_id || m.id})</span>
+                    <span className="code-member-select-name">{m.name}</span>
+                    <span className="code-member-select-id">({m.employee_id || m.id})</span>
                   </span>
                   {shortDept && (
                     <span
                       title={fullDept}
-                      style={{ color: 'var(--color-text-muted)', fontSize: '0.75rem', maxWidth: '48%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                      className="code-member-select-dept"
                     >
                       {shortDept}
                     </span>

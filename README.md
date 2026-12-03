@@ -197,6 +197,15 @@ const Header: React.FC = () => {
 };
 ```
 
+#### ⑤ 页面骨架原语、表单原语与高频 UI 组件
+- **全屏页面骨架原语**（`theme.css`）：`.code-page`、`.code-page-header`、`.code-page-toolbar`、`.code-page-main-card`、`.code-table-wrap`（及 `--borderless`）、`.code-page-state`、`.code-page-pagination`（及 `--framed`），以及双栏独立滚动布局 `.code-split-layout` / `.code-split-layout--embedded` / `.code-split-sidebar` / `.code-split-main`。
+- **抽屉/弹窗表单原语**（`theme.css`）：`.code-form`、`.code-form-row`、`.code-form-section`、`.code-form-section-header`、`.code-field`、`.code-field-label`、`.code-field-required`、`.code-field-hint`、`.code-form-control`（与 `.code-input` / `.code-select` / `.code-textarea` 组合）、`.code-drawer-footer-actions`。
+- **新增通用交互与展示组件**：
+  - `Switch`：纯 CSS 开关，支持 `inline` 与 `card`（带标题与说明）双模式；
+  - `RadioCardGroup`：泛型 2/3/4 列可视化单选卡片网格，支持语义色（`primary` / `success` / `danger` / `warning`）；
+  - `UserBadge`：首字头像 + 姓名 + 副元信息展示，支持 `plain` / `card` 与 `sm` / `md` / `lg`；
+  - `MemberSearchSelect`：支持 `size="md" | "lg"`、`placeholder`、`disabled` 与 `showQuickMe`。
+
 ---
 
 ### 3. 基础设施、运维脚本与规范

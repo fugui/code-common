@@ -248,6 +248,14 @@
 
 .code-input:focus {
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle);
+}
+
+.code-input:disabled {
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+  opacity: 0.8;
 }
 
 /* 标准通用下拉框 */
@@ -271,6 +279,14 @@
 
 .code-select:focus {
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle);
+}
+
+.code-select:disabled {
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+  opacity: 0.8;
 }
 
 /* 标准通用多行文本框 */
@@ -294,6 +310,106 @@
 
 .code-textarea:focus {
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle);
+}
+
+.code-textarea:disabled {
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+/* ===== 抽屉 / 弹窗标准表单原语 (Drawer / Modal Form Primitives) ===== */
+.code-form-control {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  border-radius: var(--radius-md);
+  border-color: var(--color-border-primary);
+}
+
+textarea.code-form-control {
+  min-height: 88px;
+}
+
+.code-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.code-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .code-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.code-form-section {
+  background: var(--color-bg-muted);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.code-form-section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.code-form-section-icon {
+  color: var(--color-primary);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.code-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.code-field-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.code-field-required {
+  color: var(--color-danger);
+  margin-left: 2px;
+}
+
+.code-field-hint {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.code-drawer-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
 }
 
 /* 栅格系统 */
@@ -358,6 +474,105 @@
 .code-table td {
   padding: 0.85rem 1rem;
   vertical-align: middle;
+}
+
+/* ===== 全屏弹性页面与双栏布局原语 (Full-Height Page & Split Layout Primitives) ===== */
+.code-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-height: 0;
+  gap: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.code-page-header,
+.code-page-toolbar {
+  flex-shrink: 0;
+}
+
+.code-page-main-card {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.code-table-wrap {
+  flex: 1 0 auto;
+  overflow-x: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.code-table-wrap--borderless {
+  border: none;
+  border-radius: 0;
+}
+
+.code-table-wrap .code-table thead th,
+.code-table-wrap .table thead th {
+  background: var(--color-bg-elevated);
+}
+
+.code-page-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.code-page-pagination {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.code-page-pagination--framed {
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.code-split-layout {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 16px;
+  height: calc(100vh - var(--code-main-pad-y, 24px) * 2);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.code-split-layout--embedded {
+  height: calc(100vh - var(--portal-header-height, 80px) - var(--code-main-pad-y, 24px) * 2);
+}
+
+.code-split-sidebar {
+  flex-shrink: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.code-split-main {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 
 /* 通用标准徽章 (Standard Badges) */

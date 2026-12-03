@@ -1,0 +1,139 @@
+/* ==========================================================================
+   Code Platform - RadioCardGroup Component Styles
+   Namespace: .code-radio-card-*
+   ========================================================================== */
+
+.code-radio-card-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.code-radio-card-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.code-radio-card-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.code-radio-card-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 520px) {
+  .code-radio-card-grid--2,
+  .code-radio-card-grid--3,
+  .code-radio-card-grid--4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.code-radio-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 13px;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--color-border-primary);
+  background: var(--color-bg-surface);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  user-select: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .code-radio-card:hover:not(.code-radio-card--disabled):not(.code-radio-card--active) {
+    border-color: var(--color-border-hover);
+    background: var(--color-bg-hover);
+  }
+}
+
+.code-radio-card:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.code-radio-card--disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.code-radio-card-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.code-radio-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.code-radio-card-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.code-radio-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.35;
+}
+
+.code-radio-card-desc {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+/* ── Tone Active Variants ── */
+.code-radio-card--active.code-radio-card--primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+  box-shadow: 0 0 0 1px var(--color-primary-border);
+}
+
+.code-radio-card--active.code-radio-card--primary .code-radio-card-title,
+.code-radio-card--active.code-radio-card--primary .code-radio-card-icon {
+  color: var(--color-primary);
+}
+
+.code-radio-card--active.code-radio-card--success {
+  border-color: var(--color-success);
+  background: var(--color-success-subtle);
+  box-shadow: 0 0 0 1px var(--color-success-border);
+}
+
+.code-radio-card--active.code-radio-card--success .code-radio-card-title,
+.code-radio-card--active.code-radio-card--success .code-radio-card-icon {
+  color: var(--color-success);
+}
+
+.code-radio-card--active.code-radio-card--danger {
+  border-color: var(--color-danger);
+  background: var(--color-danger-subtle);
+  box-shadow: 0 0 0 1px var(--color-danger-border);
+}
+
+.code-radio-card--active.code-radio-card--danger .code-radio-card-title,
+.code-radio-card--active.code-radio-card--danger .code-radio-card-icon {
+  color: var(--color-danger);
+}
+
+.code-radio-card--active.code-radio-card--warning {
+  border-color: var(--color-warning);
+  background: var(--color-warning-subtle);
+  box-shadow: 0 0 0 1px var(--color-warning-border);
+}
+
+.code-radio-card--active.code-radio-card--warning .code-radio-card-title,
+.code-radio-card--active.code-radio-card--warning .code-radio-card-icon {
+  color: var(--color-warning);
+}

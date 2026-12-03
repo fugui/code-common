@@ -179,13 +179,13 @@ export const MultiMemberSearchSelect: React.FC<MultiMemberSearchSelectProps> = (
                   className={`code-member-select-item ${isSelected ? 'code-member-select-item--selected code-member-select-item--disabled' : ''}`}
                 >
                   <span>
-                    <span style={{ fontWeight: 500 }}>{m.name}</span>
-                    <span style={{ marginLeft: '0.4rem', fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>({m.employee_id || m.id})</span>
+                    <span className="code-member-select-name">{m.name}</span>
+                    <span className="code-member-select-id">({m.employee_id || m.id})</span>
                   </span>
                   {shortDept && (
                     <span
                       title={fullDept}
-                      style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', maxWidth: '48%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                      className="code-member-select-dept"
                     >
                       {shortDept}
                     </span>

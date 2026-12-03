@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Code Platform - UserBadge Component Styles
+   Namespace: .code-user-badge*
+   ========================================================================== */
+
+.code-user-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.code-user-badge--card {
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.code-user-badge-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-primary-subtle);
+  border: 1px solid var(--color-primary-border);
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.code-user-badge--sm .code-user-badge-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+}
+
+.code-user-badge--lg .code-user-badge-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+}
+
+.code-user-badge-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.code-user-badge-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-user-badge--sm .code-user-badge-name {
+  font-size: 13px;
+}
+
+.code-user-badge--lg .code-user-badge-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.code-user-badge-meta {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.code-user-badge--sm .code-user-badge-meta {
+  font-size: 11.5px;
+}
+
+.code-user-badge-extra {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}

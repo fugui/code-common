@@ -32,6 +32,22 @@
 
 .code-member-select-input:focus {
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle);
+}
+
+.code-member-select-input:disabled {
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.code-member-select-wrapper--lg .code-member-select-input {
+  min-height: 42px;
+  padding: 10px 36px 10px 14px;
+  font-size: 14px;
+  border-radius: var(--radius-md);
+  border-color: var(--color-border-primary);
 }
 
 .code-member-select-clear-btn {
@@ -86,6 +102,7 @@
 
 .code-member-select-multi-box:focus-within {
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle);
 }
 
 .code-member-select-tag {
@@ -136,7 +153,37 @@
   box-shadow: var(--shadow-lg);
   max-height: 240px;
   overflow-y: auto;
-  z-index: 100;
+  z-index: var(--z-index-dropdown);
+}
+
+.code-member-select-wrapper--lg .code-member-select-item,
+.code-member-select-wrapper--lg .code-member-select-me-item {
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.code-member-select-me-label {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.code-member-select-name {
+  font-weight: 500;
+}
+
+.code-member-select-id {
+  color: var(--color-text-muted);
+  margin-left: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.code-member-select-dept {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .code-member-select-me-item {
