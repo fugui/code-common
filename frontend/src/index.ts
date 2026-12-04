@@ -49,6 +49,7 @@ export * from './hooks/useVersionCheck';
 export * from './hooks/useCopyToClipboard';
 export * from './hooks/clientTableUtils';
 export * from './hooks/useClientTable';
+export * from './hooks/useModuleRouting';
 
 // Components
 export * from './components/Pagination/Pagination';

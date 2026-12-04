@@ -5,6 +5,7 @@
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./routing": "./src/utils/routing.ts",
     "./mermaid": "./src/components/MermaidDiagram/index.ts",
     "./src/*": "./src/*"
   },
@@ -13,7 +14,7 @@
   ],
   "scripts": {
     "build": "tsc",
-    "test": "node --test src/components/MermaidDiagram/mermaidSvgUtils.test.ts src/components/UserBadge/userBadgeUtils.test.ts src/utils/overlay.test.ts src/utils/clipboard.test.ts src/utils/departmentUtils.test.ts src/utils/urlUtils.test.ts src/hooks/clientTableUtils.test.ts"
+    "test": "node --test src/components/MermaidDiagram/mermaidSvgUtils.test.ts src/components/UserBadge/userBadgeUtils.test.ts src/utils/overlay.test.ts src/utils/clipboard.test.ts src/utils/departmentUtils.test.ts src/utils/urlUtils.test.ts src/utils/routing.test.ts src/hooks/clientTableUtils.test.ts"
   },
   "peerDependencies": {
     "react": ">=18.0.0",
