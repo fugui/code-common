@@ -1,6 +1,6 @@
 {
   "name": "@code/common",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Shared common library for code-shield, code-bench, code-pipeline, code-pdm",
   "main": "src/index.ts",
   "exports": {

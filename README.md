@@ -1,5 +1,7 @@
 # Code Common (代码平台公共基础库) 📦
 
+> **当前版本**：`v0.3.0`（`@code/common` `1.1.0`）
+
 `code-common` 是面向代码平台各子系统（`code-shield`、`code-bench`、`code-pipeline`、`code-pdm`、`code-proto`）的**统一公共基础资产库**。它包含 Go 语言后端公共模块与 React / TypeScript 前端公共组件库，旨在消除跨子系统间的重复代码、统一数据模型事实源、拉齐 API 响应与鉴权规范，并提供符合团队交互标准的 UI 基础组件。
 
 ---
@@ -237,6 +239,12 @@ bash code-common/scripts/setup-symlinks.sh
 ---
 
 ## 🏷️ 版本历史
+
+### v0.3.0 (2026-12-21)
+- **动态前缀与 Dev Override 隔离（ADR-04）**：`fetchInterceptor` 新增 `registerModulePrefixes()`、`setDevApiOverrides()` 与 `DEV_OVERRIDE_AUTH_ERROR_EVENT`，支持动态模块 `/api` 与 `/v1` 前缀重写及本地调试 `401` 登出隔离（不清空门户登录态、跳过 `X-Refresh-Token` 覆写），并配套完整单元测试。
+- **表单与页面原语组件矩阵**：新增 `Switch`、`RadioCardGroup`、`UserBadge`、`DepartmentTreeSelect`、`TableToolbar` 等公共组件；沉淀 `Drawer`/`Modal` 层级单例管理与 `check-overlay-guard.mjs` 静态弹层门禁。
+- **成员选择器重构**：重构 `MemberSearchSelect` / `MultiMemberSearchSelect` 的检索交互、键盘导航与无障碍体验。
+- **微前端路由与工程底座增强**：新增 `useModuleRouting` / `routing` 路径解析工厂、`backend/depttree` 部门树工具、`backend/testdb` 进程级模板库复用与孤儿测试库自动清理，以及 `build-utils/version.mk` 统一版本注入。
 
 ### v0.2.0 (2026-08-10)
 - **后端鉴权与模型标准化**：下沉 `User`、`Department`、`DatabaseConfig` 模型，新增标准 `PortalClaims` 与 Gin `AuthMiddleware` 鉴权中间件。
