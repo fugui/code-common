@@ -12,7 +12,7 @@ test:
 	@echo "Running frontend unit tests for code-common..."
 	cd frontend && npm test
 	@echo "Running script unit tests for code-common..."
-	node --test scripts/git-stats.test.js
+	node --test scripts/git-stats.test.js scripts/check-select-guard.test.js
 
 clean:
 	@echo "Cleaning code-common..."
